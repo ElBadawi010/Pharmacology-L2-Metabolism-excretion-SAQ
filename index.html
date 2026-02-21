@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Written Exam - Pharmacokinetics</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #008080; --secondary: #004d4d; --accent: #ff9800; --bg: #f0f4f8; --text: #2d3436; --white: #ffffff; --success: #2ecc71; --error: #e74c3c; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg); color: var(--text); margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { background: var(--white); width: 95%; max-width: 750px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); padding: 25px; text-align: center; position: relative; }
+        
+        header h1 { color: var(--primary); margin: 0; font-size: 1.4rem; letter-spacing: 0.5px; }
+        .btn { background: linear-gradient(45deg, var(--primary), var(--secondary)); color: white; border: none; padding: 12px 30px; font-size: 1rem; border-radius: 50px; cursor: pointer; font-family: 'Poppins', sans-serif; margin-top: 15px; transition: transform 0.2s; box-shadow: 0 4px 15px rgba(0,128,128,0.3); font-weight: 600; }
+        .btn:hover { transform: scale(1.02); }
+        .btn-yes { background: var(--success); width: 45%; margin: 5px; }
+        .btn-no { background: var(--error); width: 45%; margin: 5px; }
+        
+        .question-box { font-size: 1.1rem; font-weight: 600; margin-bottom: 20px; text-align: left; color: var(--secondary); line-height: 1.6; border-bottom: 2px solid #eee; padding-bottom: 15px; }
+        .badge { display: inline-block; background: var(--accent); color: white; padding: 4px 12px; border-radius: 4px; font-size: 0.85rem; margin-bottom: 15px; font-weight: bold; text-transform: uppercase; }
+        
+        .essay-area { width: 95%; height: 150px; padding: 15px; border: 2px solid #e0e0e0; border-radius: 10px; font-family: inherit; font-size: 1rem; margin-bottom: 15px; resize: vertical; background: #fafafa; }
+        .essay-area:focus { border-color: var(--primary); outline: none; background: #fff; }
+        
+        .model-answer-box { display: none; background: #e8f4f8; border-left: 5px solid var(--primary); padding: 20px; margin-top: 20px; text-align: left; border-radius: 8px; font-size: 0.95rem; line-height: 1.6; white-space: pre-line; }
+        
+        .screen { display: none; animation: fadeIn 0.4s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .progress-bar { width: 100%; height: 8px; background: #eee; margin: 20px 0; border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s ease; }
+        
+        .contact-card { background: #f8f9fa; border: 1px dashed var(--primary); padding: 20px; border-radius: 12px; margin: 20px 0; }
+        .social-btns { display: flex; gap: 10px; justify-content: center; margin-top: 15px; }
+        .social-link { text-decoration: none; padding: 10px 20px; border-radius: 50px; font-size: 0.9rem; color: white; }
+        .telegram { background: #0088cc; }
+        .whatsapp { background: #25d366; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="start-screen" class="screen active">
+        <header>
+            <h1>ElBadawi Med Academy 🩺</h1>
+            <p>Dr. El-Sayed El-Badawy</p>
+        </header>
+        <div style="margin: 25px 0;"><img src="https://cdn-icons-png.flaticon.com/512/3063/3063205.png" width="90"></div>
+        <h3 id="quiz-title-display" style="color:var(--accent);">Written Exam</h3>
+        <p>20 Questions | Based ONLY on Lecture Notes (Pages 25-45)</p>
+        <p style="font-size:0.8rem; color:#777;">90 Seconds per Question</p>
+        <button class="btn" onclick="startQuiz()">Start Exam</button>
+    </div>
+
+    <div id="quiz-screen" class="screen">
+        <div class="progress-bar"><div id="progress" class="progress-fill"></div></div>
+        <div id="timer" style="color:var(--error); font-weight:bold; margin-bottom:10px;"></div>
+        
+        <span id="q-type" class="badge">Question Type</span>
+        <div class="question-box" id="question-text"></div>
+        
+        <textarea class="essay-area" id="user-input" placeholder="Type your answer here... (Self-check mode)"></textarea>
+        
+        <button id="show-model-btn" class="btn" onclick="showModelAnswer()">👁️ Show Model Answer</button>
+        
+        <div id="model-answer-display" class="model-answer-box">
+            <strong>📝 Model Answer (From Lecture):</strong><br>
+            <span id="model-text"></span>
+        </div>
+        
+        <div id="self-grade-section" style="display:none; margin-top:20px; border-top:1px solid #eee; padding-top:15px;">
+            <p style="font-weight:600; margin-bottom:10px;">Compare your answer. Did you get the key points?</p>
+            <div style="display:flex; justify-content:center;">
+                <button class="btn btn-yes" onclick="grade(true)">✅ Yes (Correct)</button>
+                <button class="btn btn-no" onclick="grade(false)">❌ No (Incorrect)</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="result-screen" class="screen">
+        <h2>Exam Complete!</h2>
+        <div style="font-size:3rem; font-weight:bold; color:var(--primary);" id="final-score">0%</div>
+        <div style="background:var(--accent); color:white; padding:5px 20px; border-radius:20px; font-weight:700; margin-bottom:20px;" id="rank-text">Student</div>
+        
+        <div class="contact-card">
+            <strong>👨‍⚕️ Send Score to Dr. El-Sayed:</strong>
+            <p style="margin:5px 0 10px 0;">Please forward your result.</p>
+            <div style="font-weight:600;">📱 01065615878 | 💬 @ElBadawi010</div>
+            <div class="social-btns">
+                <a href="#" id="tg-share" target="_blank" class="social-link telegram">Telegram</a>
+                <a href="#" id="wa-share" target="_blank" class="social-link whatsapp">WhatsApp</a>
+            </div>
+        </div>
+        <button class="btn" onclick="location.reload()">Restart 🔄</button>
+    </div>
+    <footer style="margin-top:25px; font-size:0.8rem; color:#aaa;">Prepared by: Dr. El-Sayed El-Badawy</footer>
+</div>
+
+<audio id="sound-correct" src="https://actions.google.com/sounds/v1/cartoon/magic_chime.ogg"></audio>
+<audio id="sound-wrong" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg"></audio>
+
+<script>
+    const quizTitle = "Pharmacokinetics: Metabolism and Excretion"; 
+
+    const essayQuestions = [
+        { 
+            question: "Define drug metabolism (biotransformation) and state its primary site in the body.", 
+            modelAnswer: "Definition: The enzyme-catalyzed conversion of drugs to metabolites.\nPrimary site: Most drug biotransformation takes place in the liver. (Page 26)", 
+            type: "Define" 
+        },
+        { 
+            question: "Write a short note on 'Prodrugs' regarding their metabolic activation.", 
+            modelAnswer: "Prodrugs are drugs that are inactive in their administered forms. They are metabolized to their active forms. (Page 27)", 
+            type: "Short Note" 
+        },
+        { 
+            question: "Give Reason: Drugs administered by the sublingual or rectal route have high bioavailability.", 
+            modelAnswer: "Because they bypass the hepatic portal circulation, leading to less first-pass metabolism. (Page 28)", 
+            type: "Give Reason" 
+        },
+        { 
+            question: "Enumerate the two phases of drug metabolism and the main types of reactions involved in each.", 
+            modelAnswer: "1. Phase I reactions: oxidation, reduction, and hydrolysis.\n2. Phase II reactions: conjugation (e.g., with glucuronic acid). (Page 29)", 
+            type: "Enumerate" 
+        },
+        { 
+            question: "Clinical Case: A patient taking oral contraceptive pills was prescribed Rifampicin. Shortly after, she experienced failure of contraception and pregnancy. Give reason.", 
+            modelAnswer: "Rifampicin is a CYP450 enzyme inducer. It increases the rate of metabolism of contraceptive pills, leading to a decrease in their serum levels and failure of their therapeutic effect. (Page 31)", 
+            type: "Clinical Case" 
+        },
+        { 
+            question: "Clinical Case: A patient stabilized on Warfarin (an anticoagulant) started a course of Erythromycin. He subsequently developed severe bleeding. Give reason.", 
+            modelAnswer: "Erythromycin (a macrolide antibiotic) is a CYP450 enzyme inhibitor. It decreases the metabolism of Warfarin, causing accumulation of Warfarin in the blood and leading to bleeding toxicity. (Page 31)", 
+            type: "Clinical Case" 
+        },
+        { 
+            question: "Define Enterohepatic circulation.", 
+            modelAnswer: "It is the process where drug conjugates (e.g., drug-glucuronide) are secreted in bile, then hydrolyzed by intestinal bacteria, and the free drug is reabsorbed again into the circulation, leading to prolongation of drug action. (Page 32)", 
+            type: "Define" 
+        },
+        { 
+            question: "Give Reason: A woman on estrogen contraceptive pills may experience a breakthrough pregnancy if she takes broad-spectrum antibiotics.", 
+            modelAnswer: "Because broad-spectrum antibiotics kill intestinal flora. This prevents the hydrolysis of estrogen conjugates, stopping enterohepatic circulation. Estrogen is then lost in feces instead of being reabsorbed, leading to pregnancy. (Page 32)", 
+            type: "Give Reason" 
+        },
+        { 
+            question: "List the three processes that drugs undergo in the kidneys during excretion.", 
+            modelAnswer: "1. Glomerular filtration\n2. Active tubular secretion\n3. Passive tubular reabsorption. (Page 34)", 
+            type: "List" 
+        },
+        { 
+            question: "Write a short note on how molecular size and plasma protein binding affect glomerular filtration of drugs.", 
+            modelAnswer: "If a drug is highly bound to plasma proteins, it will have a low rate of glomerular filtration. If a drug has a molecular weight > 20,000 daltons, it will not be filtered through glomeruli. (Page 35)", 
+            type: "Short Note" 
+        },
+        { 
+            question: "Give Reason: Polar (ionized, water-soluble) drugs or metabolites are rapidly excreted in urine.", 
+            modelAnswer: "Because they are NOT reabsorbed by passive tubular reabsorption back into the circulation. (Page 35)", 
+            type: "Give Reason" 
+        },
+        { 
+            question: "Clinical Case: A patient is admitted with an overdose of Aspirin (a weak acid). The physician prescribes Sodium Bicarbonate (NaHCO3). Give reason.", 
+            modelAnswer: "Sodium bicarbonate alkalinizes the urine. This causes the weak acidic drug to become more ionized, which prevents its reabsorption and accelerates its excretion in the urine. (Pages 36-37)", 
+            type: "Clinical Case" 
+        },
+        { 
+            question: "Clinical Case: How can the excretion of Amphetamine (a weak base) be accelerated in an overdose situation?", 
+            modelAnswer: "The excretion of a weak base like amphetamine can be accelerated by acidifying the urine (using Vitamin C or NH4Cl). This ionizes the drug and prevents reabsorption. (Page 37)", 
+            type: "Clinical Case" 
+        },
+        { 
+            question: "Define the mathematical equation used to calculate the Renal Clearance of a drug.", 
+            modelAnswer: "Renal clearance (mL/min) = Renal excretion rate (mg/min) / Plasma drug concentration (mg/mL). (Page 39)", 
+            type: "Define" 
+        },
+        { 
+            question: "Calculate the renal clearance of Drug X if 600 mL of urine was collected in one hour, the concentration of Drug X in urine was 1 mg/mL, and plasma concentration was 0.1 mg/mL.", 
+            modelAnswer: "1. Renal excretion rate = (600 mL / 60 min) * 1 mg/mL = 10 mg/min.\n2. Renal Clearance = 10 mg/min / 0.1 mg/mL = 100 mL/min. (Page 40)", 
+            type: "Calculate" 
+        },
+        { 
+            question: "Enumerate three characteristics of First Order Kinetics regarding drug elimination.", 
+            modelAnswer: "1. A constant ratio (%) of drug is eliminated per unit time.\n2. The rate of drug elimination is proportional to plasma drug concentration.\n3. Half-life (t1/2) is constant (independent of dose). (Page 42)", 
+            type: "Enumerate" 
+        },
+        { 
+            question: "Give Reason: Drug cumulation is common and dangerous in Zero Order Kinetics.", 
+            modelAnswer: "Because elimination mechanisms (transporters or liver enzymes) are saturable. The rate of elimination is constant and independent of concentration, so a small increase in dose produces a larger increase in plasma drug concentration. (Page 42)", 
+            type: "Give Reason" 
+        },
+        { 
+            question: "Define Elimination half-life (t1/2).", 
+            modelAnswer: "It is the time taken for a drug concentration in plasma to drop by half (50%). (Page 43)", 
+            type: "Define" 
+        },
+        { 
+            question: "Enumerate the three clinical significances of calculating the elimination half-life (t1/2).", 
+            modelAnswer: "1. Determination of inter-dosage interval.\n2. Determination of time needed to reach steady state plasma concentration (5 t1/2).\n3. Determination of time needed for complete drug elimination (5 t1/2). (Page 43)", 
+            type: "Enumerate" 
+        },
+        { 
+            question: "Define Steady state plasma concentration (Cpss).", 
+            modelAnswer: "It is the steady level of drug in plasma achieved when the rate of drug administration equals the rate of drug elimination. It is reached after 5 half-lives. (Page 45)", 
+            type: "Define" 
+        }
+    ];
+
+    let currentIndex = 0;
+    let score = 0;
+    let timer;
+    const timePerQuestion = 90; 
+
+    document.getElementById('quiz-title-display').innerText = quizTitle;
+
+    function startQuiz() {
+        document.getElementById('start-screen').classList.remove('active');
+        document.getElementById('quiz-screen').classList.add('active');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        if (currentIndex >= essayQuestions.length) {
+            showResults();
+            return;
+        }
+        
+        document.getElementById('model-answer-display').style.display = 'none';
+        document.getElementById('self-grade-section').style.display = 'none';
+        document.getElementById('show-model-btn').style.display = 'inline-block';
+        document.getElementById('user-input').value = "";
+        
+        const q = essayQuestions[currentIndex];
+        document.getElementById('q-type').innerText = q.type;
+        document.getElementById('question-text').innerText = (currentIndex + 1) + ". " + q.question;
+        document.getElementById('progress').style.width = ((currentIndex / essayQuestions.length) * 100) + "%";
+        
+        startTimer();
+    }
+
+    function startTimer() {
+        let timeLeft = timePerQuestion;
+        document.getElementById('timer').innerText = `⏳ ${timeLeft}s`;
+        clearInterval(timer);
+        timer = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer').innerText = `⏳ ${timeLeft}s`;
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                showModelAnswer(); 
+            }
+        }, 1000);
+    }
+
+    function showModelAnswer() {
+        clearInterval(timer);
+        const q = essayQuestions[currentIndex];
+        document.getElementById('model-text').innerText = q.modelAnswer;
+        document.getElementById('model-answer-display').style.display = 'block';
+        document.getElementById('self-grade-section').style.display = 'block';
+        document.getElementById('show-model-btn').style.display = 'none';
+    }
+
+    function grade(isCorrect) {
+        if (isCorrect) {
+            score++;
+            playSound('correct');
+        } else {
+            playSound('wrong');
+        }
+        currentIndex++;
+        loadQuestion();
+    }
+
+    function showResults() {
+        document.getElementById('quiz-screen').classList.remove('active');
+        document.getElementById('result-screen').classList.add('active');
+        
+        const percentage = Math.round((score / essayQuestions.length) * 100);
+        document.getElementById('final-score').innerText = percentage + "%";
+        
+        let rank = "Fail (راسب)";
+        if (percentage >= 90) rank = "Excellent (ممتاز) 🌟";
+        else if (percentage >= 80) rank = "Very Good (جيد جداً) 👏";
+        else if (percentage >= 65) rank = "Good (جيد) 👍";
+        else if (percentage >= 50) rank = "Pass (مقبول) 😐";
+        
+        document.getElementById('rank-text').innerText = rank;
+
+        const message = `Hello Dr. El-Sayed, I completed the Written Exam: [${quizTitle}]\nScore: ${percentage}% (${score}/${essayQuestions.length})\nRank: ${rank}`;
+        const encodedMsg = encodeURIComponent(message);
+        
+        document.getElementById('tg-share').href = `https://t.me/ELBADAWI010?text=${encodedMsg}`;
+        document.getElementById('wa-share').href = `https://wa.me/201065615878?text=${encodedMsg}`;
+    }
+
+    function playSound(type) {
+        const id = type === 'correct' ? 'sound-correct' : 'sound-wrong';
+        document.getElementById(id).play().catch(e => {});
+    }
+</script>
+</body>
+</html>
